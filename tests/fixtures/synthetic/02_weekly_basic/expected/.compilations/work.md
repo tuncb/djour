@@ -13,3 +13,11 @@ Tuesday review. #work
 _[source: 2025-W04-2025-01-20.md:5](../2025-W04-2025-01-20.md#L5)_
 
 Monday build. #work
+
+# Week 01, 2026 (December 29, 2025 - January 04, 2026)
+
+## Monday (December 29, 2025)
+
+_[source: 2026-W01-2025-12-29.md:5](../2026-W01-2025-12-29.md#L5)_
+
+Year-end review. #work

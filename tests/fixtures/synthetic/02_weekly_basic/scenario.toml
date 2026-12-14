@@ -1,3 +1,5 @@
+# The legacy 2026-W01 note has a calendar-year heading. Compile uses the ISO
+# year, and migration must still accept the original note without editing it.
 [[command]]
 args = ["list"]
 expect_exit = 0
@@ -14,6 +16,6 @@ expect_exit = 0
 stdout_contains = [
   "Mode migration plan: weekly -> daily",
   "Archive dir: .djour/archive/fixed",
-  "Weekly files to archive: 2",
-  "Daily files to create: 2",
+  "Weekly files to archive: 3",
+  "Daily files to create: 3",
 ]

@@ -46,6 +46,15 @@ djour retag work project
 djour compile work
 ```
 
+## Weekly notes
+
+Weekly filenames and default headings use the ISO week number and year.
+For example, December 29, 2025 through January 4, 2026 share the file
+`2026-W01-2025-12-29.md` and the heading `Week 01, 2026`.
+
+In a custom `.djour/templates/weekly.md`, use `{WEEK_NUMBER}` and `{WEEK_YEAR}`
+for the ISO week. `{YEAR}` gives the calendar year of the selected date.
+
 ## How Tags Work
 
 Tags are written directly in markdown as `#tag_name`.

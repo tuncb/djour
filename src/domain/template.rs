@@ -7,7 +7,7 @@ use std::path::Path;
 
 // Built-in template constants
 const DAILY_TEMPLATE: &str = "# {DATE}\n\n";
-const WEEKLY_TEMPLATE: &str = "# Week {WEEK_NUMBER}, {YEAR} ({WEEK_START_DATE} - {WEEK_END_DATE})\n\n## Monday ({MONDAY_DATE})\n\n\n## Tuesday ({TUESDAY_DATE})\n\n\n## Wednesday ({WEDNESDAY_DATE})\n\n\n## Thursday ({THURSDAY_DATE})\n\n\n## Friday ({FRIDAY_DATE})\n\n\n## Saturday ({SATURDAY_DATE})\n\n\n## Sunday ({SUNDAY_DATE})\n\n";
+const WEEKLY_TEMPLATE: &str = "# Week {WEEK_NUMBER}, {WEEK_YEAR} ({WEEK_START_DATE} - {WEEK_END_DATE})\n\n## Monday ({MONDAY_DATE})\n\n\n## Tuesday ({TUESDAY_DATE})\n\n\n## Wednesday ({WEDNESDAY_DATE})\n\n\n## Thursday ({THURSDAY_DATE})\n\n\n## Friday ({FRIDAY_DATE})\n\n\n## Saturday ({SATURDAY_DATE})\n\n\n## Sunday ({SUNDAY_DATE})\n\n";
 const MONTHLY_TEMPLATE: &str =
     "# {MONTH} {YEAR}\n\n## Week 1\n\n\n## Week 2\n\n\n## Week 3\n\n\n## Week 4\n\n";
 const ENTRY_TEMPLATE: &str = "---\n\n# {DATE}\n\n";
@@ -66,9 +66,10 @@ impl Template {
         // Replace {MONTH} with month name (e.g., "January")
         result = result.replace("{MONTH}", &date.format("%B").to_string());
 
-        // Replace {WEEK_NUMBER} with ISO week number (e.g., "03")
-        let week_num = date.iso_week().week();
-        result = result.replace("{WEEK_NUMBER}", &format!("{:02}", week_num));
+        // The ISO week-year can differ from the calendar year around New Year.
+        let week = date.iso_week();
+        result = result.replace("{WEEK_NUMBER}", &format!("{:02}", week.week()));
+        result = result.replace("{WEEK_YEAR}", &week.year().to_string());
 
         // Replace {WEEK_START_DATE}/{WEEK_END_DATE} with formatted dates
         result = result.replace(
@@ -168,7 +169,7 @@ mod tests {
         let template = Template::from_builtin("weekly.md").unwrap();
         assert!(template
             .content
-            .contains("# Week {WEEK_NUMBER}, {YEAR} ({WEEK_START_DATE} - {WEEK_END_DATE})"));
+            .contains("# Week {WEEK_NUMBER}, {WEEK_YEAR} ({WEEK_START_DATE} - {WEEK_END_DATE})"));
         assert!(template.content.contains("## Monday ({MONDAY_DATE})"));
         assert!(template.content.contains("## Sunday ({SUNDAY_DATE})"));
     }
@@ -237,6 +238,35 @@ mod tests {
         let date2 = NaiveDate::from_ymd_opt(2024, 12, 25).unwrap();
         let rendered2 = template.render(date2);
         assert!(rendered2.contains("Week 52"));
+    }
+
+    #[test]
+    fn test_weekly_heading_uses_iso_year_throughout_new_year_week() {
+        let template = Template::from_builtin("weekly.md").unwrap();
+        for (monday, heading) in [
+            (
+                NaiveDate::from_ymd_opt(2025, 12, 29).unwrap(),
+                "Week 01, 2026 (December 29, 2025 - January 04, 2026)",
+            ),
+            (
+                NaiveDate::from_ymd_opt(2026, 12, 28).unwrap(),
+                "Week 53, 2026 (December 28, 2026 - January 03, 2027)",
+            ),
+        ] {
+            for offset in 0..7 {
+                let date = monday + Duration::days(offset);
+                assert_eq!(template.rendered_first_h1(date).unwrap(), heading, "{date}");
+            }
+        }
+    }
+
+    #[test]
+    fn test_calendar_year_and_week_year_are_distinct() {
+        let template = Template {
+            content: "{YEAR} {WEEK_YEAR}-W{WEEK_NUMBER}".to_string(),
+        };
+        let date = NaiveDate::from_ymd_opt(2025, 12, 29).unwrap();
+        assert_eq!(template.render(date), "2025 2026-W01");
     }
 
     #[test]

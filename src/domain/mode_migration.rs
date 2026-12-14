@@ -102,9 +102,8 @@ pub fn expected_weekly(week_start: NaiveDate) -> WeeklyExpected {
     let ws = week_start.format("%B %d, %Y").to_string();
     let we = week_end.format("%B %d, %Y").to_string();
 
-    // NOTE: The built-in weekly template uses {YEAR} which is derived from the date used to render
-    // the template, not the ISO week-year. For weeks spanning a year boundary, the header could
-    // plausibly contain either the start year or the end year, depending on which day created it.
+    // Older notes used the selected day's calendar year. Accept either year
+    // for weeks spanning New Year so these notes can still be migrated.
     let mut header_variants = vec![format!(
         "# Week {:02}, {} ({} - {})",
         week_num,

@@ -8,7 +8,7 @@ use crate::domain::{
 };
 use crate::error::{DjourError, Result};
 use crate::infrastructure::{FileSystemRepository, JournalRepository, NoteEntry};
-use chrono::{Duration, Utc};
+use chrono::Utc;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -216,9 +216,7 @@ impl MigrateModeContext<'_> {
                 crate::domain::mode_migration::parse_weekly(&c, ws)?;
                 c
             } else {
-                // Create new weekly file from built-in template. Use Thursday to make {YEAR} match ISO week-year.
-                let template = Template::from_builtin("weekly.md")?;
-                template.render(ws + Duration::days(3))
+                Template::from_builtin("weekly.md")?.render(ws)
             };
 
             // Apply injections to compute updated content (still preflight, no writes).
